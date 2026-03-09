@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Batch Transfer Monitor</title>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background:#f4f4f4;
+}
+
+table{
+border-collapse: collapse;
+margin:auto;
+background:white;
+}
+
+td,th{
+border:1px solid #ccc;
+padding:10px 20px;
+}
+
+button{
+padding:12px 20px;
+font-size:16px;
+background:#28a745;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#218838;
+}
+
+#total{
+margin-top:20px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Batch Transfer Monitor</h2>
+
+<button onclick="startTransfer()">Start Transfer</button>
+
+<br><br>
+
+<table id="progressTable">
+<tr>
+<th>Thread Name</th>
+<th>Records Processed</th>
+</tr>
+</table>
+
+<div id="total"></div>
+
+<script>
+
+let intervalId;
+
+function startTransfer(){
+
+fetch('/transfer');
+
+if(!intervalId){
+intervalId = setInterval(loadProgress,2000);
+}
+
+}
+
+function loadProgress(){
+
+fetch('/progress')
+.then(res=>res.json())
+.then(data=>{
+
+let table=document.getElementById("progressTable");
+
+table.innerHTML="<tr><th>Thread</th><th>Records</th></tr>";
+
+let total = 0;
+
+data.forEach(row=>{
+
+let tr=document.createElement("tr");
+
+tr.innerHTML="<td>"+row.threadName+"</td><td>"+row.processedRecords+"</td>";
+
+table.appendChild(tr);
+
+total += row.processedRecords;
+
+});
+
+document.getElementById("total").innerHTML="Total Records Processed: "+total;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
